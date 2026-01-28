@@ -322,3 +322,194 @@ WHAT NOT TO IMPLEMENT
 ❌ Complex simulations
 
 ❌ Feature creep
+
+## Structure de l’interface tablette (UI)
+1) Liste structurée des écrans (structure principale)
+A) Accueil
+Tableau de bord
+« Mes tâches »
+« Mes soumissions en attente »
+« Résultats de validation »
+« Alertes » (ex. stations en retard)
+B) Stations
+Liste des stations
+Fiche station
+« Dernière inspection approuvée »
+« Niveau de carburant déclaré »
+« Fréquence d’inspection »
+« Historique des inspections »
+Demande de modification station (Gestionnaire/Propriétaire)
+C) Inspections
+Nouvelle inspection (soumission)
+Inspections en attente
+Historique des inspections
+Détails d’inspection (avec statut + validations)
+D) Itinéraires
+Itinéraires planifiés
+Créer un itinéraire
+Soumettre une fin d’itinéraire
+Validations d’itinéraires
+E) Employés
+Annuaire des employés
+Fiche employé
+Demande de modification profil
+F) Contrats
+Registre des contrats
+Fiche contrat
+Nouvelle demande de contrat
+G) Paie
+Lots de paie
+Détails d’un lot
+Historique des paiements
+H) Permissions & rôles
+Rôles
+Permissions
+Attributions de rôles (réservé Propriétaire)
+I) Journal & Litiges
+Journal des actions
+Litiges en cours
+Détails d’un litige
+2) Flux de navigation (tablette)
+Flux principal (barre latérale ou menu principal) :
+« Accueil » → « Stations » → « Inspections » → « Itinéraires » → « Employés » → « Contrats » → « Paie » → « Journal & Litiges » → « Permissions & rôles » (Propriétaire)
+
+Exemples de flux contextualisés :
+
+« Stations » → Fiche station → « Historique des inspections » → « Détails d’inspection »
+« Inspections » → « Nouvelle inspection » → Soumission → « Mes soumissions en attente »
+« Itinéraires » → « Soumettre une fin d’itinéraire » → Statut → « Résultats de validation »
+3) Visibilité par rôle (visible / désactivé / masqué)
+Conducteur
+Visible :
+
+Accueil (« Mes tâches », « Mes soumissions »)
+Itinéraires (liste, détails)
+« Soumettre une fin d’itinéraire »
+Stations (lecture seule)
+Journal & Litiges (lecture limitée : ses propres actions)
+Désactivé :
+
+« Créer un itinéraire »
+« Valider une fin d’itinéraire »
+Masqué :
+
+Employés (édition)
+Contrats (création/édition)
+Paie (lots, validation)
+Permissions & rôles
+Inspecteur
+Visible :
+
+Accueil (« Mes inspections », « Résultats de validation »)
+Stations (lecture)
+Inspections (« Nouvelle inspection », « Historique »)
+Journal & Litiges (ses propres actions)
+Désactivé :
+
+« Valider une inspection »
+« Modifier station »
+« Créer un itinéraire »
+Masqué :
+
+Employés (édition)
+Contrats (édition)
+Paie
+Permissions & rôles
+Répartiteur
+Visible :
+
+Accueil (« Inspections en attente », « Fins d’itinéraire en attente », « Stations en retard »)
+Inspections (validation)
+Itinéraires (création, validation des fins)
+Stations (lecture + alertes)
+Employés (lecture)
+Contrats (lecture)
+Paie (soumission de lot)
+Journal & Litiges (lecture + contestation)
+Désactivé :
+
+« Modifier station »
+« Modifier employé »
+« Approuver » (au‑dessus de son niveau)
+Masqué :
+
+Permissions & rôles
+Gestionnaire
+Visible :
+
+Accueil (vue complète)
+Stations (soumission de modifications)
+Inspections (validation/approbation)
+Itinéraires (validation/approbation)
+Employés (soumission de modifications)
+Contrats (soumission)
+Paie (validation des lots)
+Journal & Litiges (gestion)
+Désactivé :
+
+« Gérer les rôles et permissions »
+Actions réservées au Propriétaire (approbations finales si exigées)
+Masqué :
+
+Permissions & rôles
+Propriétaire
+Visible :
+
+Tous les écrans
+Permissions & rôles (création/édition/attributions)
+Approbations finales et litiges
+Désactivé :
+
+Aucune action par défaut
+(sauf interdiction explicite : auto‑édition de ses propres permissions)
+Masqué :
+
+Aucun
+4) Visibilité des actions par module
+Stations
+Conducteur / Inspecteur / Répartiteur : lecture seule
+Gestionnaire : « Soumettre une modification »
+Propriétaire : « Valider / Approuver »
+Inspections
+Inspecteur : « Soumettre une inspection »
+Répartiteur : « Valider »
+Gestionnaire : « Approuver »
+Propriétaire : « Approuver » / « Contester »
+Itinéraires
+Répartiteur : « Créer un itinéraire », « Valider fin d’itinéraire »
+Conducteur : « Soumettre une fin d’itinéraire »
+Gestionnaire / Propriétaire : « Approuver fin d’itinéraire »
+Employés
+Tous : « Voir l’annuaire »
+Gestionnaire : « Soumettre modification »
+Propriétaire : « Valider / Approuver »
+Contrats
+Répartiteur : lecture
+Gestionnaire : « Soumettre contrat »
+Propriétaire : « Valider / Approuver »
+Paie
+Répartiteur : « Soumettre un lot de paie »
+Gestionnaire : « Valider »
+Propriétaire : « Approuver »
+Permissions & rôles
+Propriétaire uniquement : création/édition/attribution
+Tous les autres : masqué
+5) Visibilité des statuts & retours de validation
+Libellés standard visibles partout :
+
+« Soumis »
+« Validé »
+« Approuvé »
+« Rejeté »
+« Contesté »
+« Annulé »
+Exemples de retours de validation :
+
+« Soumis — en attente de validation du Répartiteur »
+« Validé — en attente d’approbation du Gestionnaire »
+« Approuvé — archivé »
+« Contesté — justification requise »
+Règle RP‑first :
+Le statut affiche qui doit agir ensuite, sans automatisme ni raccourci.
+
+
