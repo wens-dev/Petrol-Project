@@ -253,6 +253,62 @@ All critical actions logged
 
 Validation visibility at every step
 
+## System Language
+
+- The user interface (tablet / website) is **exclusively in French**
+- All labels, buttons, status names, and system messages are in French
+- No multi-language support is required at this stage
+- User-generated content is assumed to be in French for RP purposes
+
+6) Inspection Frequency & Overdue Handling (FINAL)
+
+Authority & Control
+
+Inspection frequency is a station-level setting
+
+Allowed values: 1 / 3 / 5 / 7 days
+
+Who sets or changes frequency:
+
+Manager submits frequency change
+
+Owner validates and approves
+(Owner may approve directly if desired)
+
+Inspector Role
+
+Inspectors cannot modify inspection frequency
+
+Inspectors only:
+
+View assigned stations
+
+See required inspection cadence
+
+Perform inspections according to the approved schedule
+
+Overdue Logic
+
+Overdue status is calculated dynamically when viewed
+
+Based on:
+
+Last approved inspection date
+
+Approved inspection frequency
+
+Pending inspections do NOT reset overdue status
+
+No background jobs or automatic triggers
+
+Visibility
+
+Inspectors: see their assigned stations and overdue status
+
+Dispatchers: see full overdue list for operational planning
+
+Managers / Owners: oversight, trends, and escalation visibility
+
 WHAT NOT TO IMPLEMENT
 
 ❌ Live tracking
