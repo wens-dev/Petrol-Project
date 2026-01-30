@@ -22,6 +22,7 @@ import { applyPermissionChange } from "./permissionAdminService";
 import { applyRoleAssignmentChange } from "./roleAssignmentService";
 import { applyRoleChange } from "./roleService";
 import { applyRolePermissionChange } from "./rolePermissionService";
+import { applyStationChange } from "./stationService";
 import { assertStatusTransition } from "./statusService";
 import { badRequest, forbidden, notFound } from "../utils/errors";
 
@@ -43,6 +44,11 @@ const permissionMap: Record<
     submit: PermissionCodes.SUBMIT_PERMISSION_CHANGE,
     validate: PermissionCodes.VALIDATE_PERMISSION_CHANGE,
     approve: PermissionCodes.APPROVE_PERMISSION_CHANGE,
+  },
+  [ChangeRequestEntity.STATION]: {
+    submit: PermissionCodes.SUBMIT_STATION_CHANGE,
+    validate: PermissionCodes.VALIDATE_STATION_CHANGE,
+    approve: PermissionCodes.APPROVE_STATION_CHANGE,
   },
   [ChangeRequestEntity.ROLE_ASSIGNMENT]: {
     submit: PermissionCodes.SUBMIT_ROLE_ASSIGNMENT_CHANGE,
@@ -68,6 +74,11 @@ const allowedActions: Record<ChangeRequestEntity, string[]> = {
     ChangeRequestAction.DEACTIVATE,
   ],
   [ChangeRequestEntity.PERMISSION]: [
+    ChangeRequestAction.CREATE,
+    ChangeRequestAction.UPDATE,
+    ChangeRequestAction.DEACTIVATE,
+  ],
+  [ChangeRequestEntity.STATION]: [
     ChangeRequestAction.CREATE,
     ChangeRequestAction.UPDATE,
     ChangeRequestAction.DEACTIVATE,
@@ -205,6 +216,12 @@ const applyChangeRequest = async (input: {
       });
     case ChangeRequestEntity.PERMISSION:
       return applyPermissionChange({
+        actionType: input.changeRequest.action_type,
+        entityId: input.changeRequest.entity_id ?? undefined,
+        payload,
+      });
+    case ChangeRequestEntity.STATION:
+      return applyStationChange({
         actionType: input.changeRequest.action_type,
         entityId: input.changeRequest.entity_id ?? undefined,
         payload,

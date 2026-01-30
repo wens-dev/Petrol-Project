@@ -152,6 +152,61 @@ CREATE TABLE IF NOT EXISTS disputes (
     FOREIGN KEY (resolved_by_role_id) REFERENCES roles(role_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS stations (
+  station_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  location VARCHAR(120) NOT NULL,
+  max_capacity INT NOT NULL,
+  inspection_frequency_days INT NOT NULL,
+  last_approved_inspection_id BIGINT UNSIGNED NULL,
+  last_approved_inspection_at TIMESTAMP NULL,
+  last_approved_fuel_level INT NULL,
+  last_approved_inspector_id BIGINT UNSIGNED NULL,
+  notes TEXT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (station_id),
+  KEY idx_stations_frequency (inspection_frequency_days),
+  CONSTRAINT fk_stations_last_inspector
+    FOREIGN KEY (last_approved_inspector_id) REFERENCES employees(employee_id),
+  CONSTRAINT chk_stations_frequency CHECK (inspection_frequency_days IN (1, 3, 5, 7))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS inspections (
+  inspection_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  station_id BIGINT UNSIGNED NOT NULL,
+  inspector_employee_id BIGINT UNSIGNED NOT NULL,
+  inspector_role_id BIGINT UNSIGNED NOT NULL,
+  fuel_level INT NOT NULL,
+  notes TEXT NULL,
+  status VARCHAR(20) NOT NULL,
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  validated_by_employee_id BIGINT UNSIGNED NULL,
+  validated_by_role_id BIGINT UNSIGNED NULL,
+  validated_at TIMESTAMP NULL,
+  approved_by_employee_id BIGINT UNSIGNED NULL,
+  approved_by_role_id BIGINT UNSIGNED NULL,
+  approved_at TIMESTAMP NULL,
+  PRIMARY KEY (inspection_id),
+  KEY idx_inspections_station (station_id),
+  KEY idx_inspections_status (status),
+  CONSTRAINT fk_inspections_station
+    FOREIGN KEY (station_id) REFERENCES stations(station_id),
+  CONSTRAINT fk_inspections_inspector
+    FOREIGN KEY (inspector_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_inspections_inspector_role
+    FOREIGN KEY (inspector_role_id) REFERENCES roles(role_id),
+  CONSTRAINT fk_inspections_validated_by
+    FOREIGN KEY (validated_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_inspections_validated_role
+    FOREIGN KEY (validated_by_role_id) REFERENCES roles(role_id),
+  CONSTRAINT fk_inspections_approved_by
+    FOREIGN KEY (approved_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_inspections_approved_role
+    FOREIGN KEY (approved_by_role_id) REFERENCES roles(role_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO roles (role_name, hierarchy_level, is_immutable, is_active)
 VALUES
   ('Driver', 1, 0, 1),
@@ -175,6 +230,14 @@ VALUES
   ('submit_permission_change', 'Submit permission change requests', 1),
   ('validate_permission_change', 'Validate permission change requests', 1),
   ('approve_permission_change', 'Approve permission change requests', 1),
+  ('view_stations', 'View stations', 1),
+  ('submit_station_change', 'Submit station change requests', 1),
+  ('validate_station_change', 'Validate station change requests', 1),
+  ('approve_station_change', 'Approve station change requests', 1),
+  ('view_inspections', 'View inspections', 1),
+  ('submit_inspection', 'Submit inspections', 1),
+  ('validate_inspection', 'Validate inspections', 1),
+  ('approve_inspection', 'Approve inspections', 1),
   ('submit_role_assignment_change', 'Submit role assignment requests', 1),
   ('validate_role_assignment_change', 'Validate role assignment requests', 1),
   ('approve_role_assignment_change', 'Approve role assignment requests', 1),

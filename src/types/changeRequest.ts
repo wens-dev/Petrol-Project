@@ -2,6 +2,7 @@ export const ChangeRequestEntity = {
   EMPLOYEE: "employee",
   ROLE: "role",
   PERMISSION: "permission",
+  STATION: "station",
   ROLE_ASSIGNMENT: "role_assignment",
   ROLE_PERMISSION: "role_permission",
 } as const;

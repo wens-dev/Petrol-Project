@@ -6,10 +6,12 @@ import { changeRequestsRoutes } from "./routes/changeRequestsRoutes";
 import { disputesRoutes } from "./routes/disputesRoutes";
 import { employeesRoutes } from "./routes/employeesRoutes";
 import { healthRoutes } from "./routes/healthRoutes";
+import { inspectionsRoutes } from "./routes/inspectionsRoutes";
 import { permissionsRoutes } from "./routes/permissionsRoutes";
 import { roleAssignmentsRoutes } from "./routes/roleAssignmentsRoutes";
 import { rolePermissionsRoutes } from "./routes/rolePermissionsRoutes";
 import { rolesRoutes } from "./routes/rolesRoutes";
+import { stationsRoutes } from "./routes/stationsRoutes";
 
 export const app = express();
 
@@ -25,6 +27,8 @@ app.use(permissionsRoutes);
 app.use(roleAssignmentsRoutes);
 app.use(rolePermissionsRoutes);
 app.use(changeRequestsRoutes);
+app.use(stationsRoutes);
+app.use(inspectionsRoutes);
 app.use(disputesRoutes);
 app.use(auditRoutes);
 
