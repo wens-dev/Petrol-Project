@@ -18,6 +18,7 @@ import { ChangeRequestStatus } from "../types/status";
 import { auditLog } from "./auditService";
 import { applyEmployeeChange } from "./employeeService";
 import { assertHigherRoleOrTopPeer } from "./hierarchyService";
+import { getHighestRoleLevel } from "../models/rolesModel";
 import { applyPermissionChange } from "./permissionAdminService";
 import { applyRoleAssignmentChange } from "./roleAssignmentService";
 import { applyRoleChange } from "./roleService";
@@ -120,6 +121,24 @@ export const submitChangeRequest = async (input: {
   requirePermission(input.context, permissionMap[input.entityType].submit);
   requireActionAllowed(input.entityType, input.actionType);
 
+  if (input.entityType === ChangeRequestEntity.EMPLOYEE) {
+    if (
+      (input.actionType === ChangeRequestAction.UPDATE ||
+        input.actionType === ChangeRequestAction.DEACTIVATE) &&
+      input.entityId === input.context.employeeId
+    ) {
+      throw forbidden("Employees cannot edit themselves");
+    }
+    const highestLevel = await getHighestRoleLevel();
+    const managerLevel = highestLevel - 1;
+    if (managerLevel <= 0) {
+      throw badRequest("Invalid hierarchy configuration");
+    }
+    if (input.context.roleLevel !== managerLevel) {
+      throw forbidden("Employee changes must be submitted by a manager");
+    }
+  }
+
   const changeRequestId = await createChangeRequest({
     entityType: input.entityType,
     entityId: input.entityId ?? null,
@@ -164,6 +183,12 @@ export const validateChangeRequest = async (input: {
   if (changeRequest.submitted_by_employee_id === input.context.employeeId) {
     throw forbidden("Cannot validate own submission");
   }
+  if (
+    changeRequest.entity_type === ChangeRequestEntity.EMPLOYEE &&
+    changeRequest.entity_id === input.context.employeeId
+  ) {
+    throw forbidden("Employees cannot validate changes to themselves");
+  }
 
   assertStatusTransition(changeRequest.status, ChangeRequestStatus.VALIDATED);
 
@@ -173,6 +198,13 @@ export const validateChangeRequest = async (input: {
     targetRoleId: changeRequest.submitted_by_role_id,
     targetEmployeeId: changeRequest.submitted_by_employee_id,
   });
+
+  if (changeRequest.entity_type === ChangeRequestEntity.EMPLOYEE) {
+    const highestLevel = await getHighestRoleLevel();
+    if (input.context.roleLevel !== highestLevel) {
+      throw forbidden("Employee changes must be validated by the owner");
+    }
+  }
 
   await setValidated({
     changeRequestId: input.changeRequestId,
@@ -268,6 +300,12 @@ export const approveChangeRequest = async (input: {
   if (changeRequest.validated_by_employee_id === input.context.employeeId) {
     throw forbidden("Cannot approve a request you validated");
   }
+  if (
+    changeRequest.entity_type === ChangeRequestEntity.EMPLOYEE &&
+    changeRequest.entity_id === input.context.employeeId
+  ) {
+    throw forbidden("Employees cannot approve changes to themselves");
+  }
 
   assertStatusTransition(changeRequest.status, ChangeRequestStatus.APPROVED);
 
@@ -281,6 +319,13 @@ export const approveChangeRequest = async (input: {
     targetRoleId: changeRequest.validated_by_role_id,
     targetEmployeeId: changeRequest.validated_by_employee_id,
   });
+
+  if (changeRequest.entity_type === ChangeRequestEntity.EMPLOYEE) {
+    const highestLevel = await getHighestRoleLevel();
+    if (input.context.roleLevel !== highestLevel) {
+      throw forbidden("Employee changes must be approved by the owner");
+    }
+  }
 
   const entityId = await applyChangeRequest({
     context: input.context,

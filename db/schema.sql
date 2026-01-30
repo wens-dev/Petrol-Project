@@ -289,6 +289,39 @@ CREATE TABLE IF NOT EXISTS route_completions (
     FOREIGN KEY (approved_by_role_id) REFERENCES roles(role_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS contracts (
+  contract_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  title VARCHAR(160) NOT NULL,
+  partner_name VARCHAR(160) NOT NULL,
+  description TEXT NULL,
+  start_date DATE NOT NULL,
+  optional_end_date DATE NULL,
+  status VARCHAR(20) NOT NULL,
+  submitted_by_employee_id BIGINT UNSIGNED NOT NULL,
+  submitted_by_role_id BIGINT UNSIGNED NOT NULL,
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  validated_by_employee_id BIGINT UNSIGNED NULL,
+  validated_by_role_id BIGINT UNSIGNED NULL,
+  validated_at TIMESTAMP NULL,
+  approved_by_employee_id BIGINT UNSIGNED NULL,
+  approved_by_role_id BIGINT UNSIGNED NULL,
+  approved_at TIMESTAMP NULL,
+  PRIMARY KEY (contract_id),
+  KEY idx_contracts_status (status),
+  CONSTRAINT fk_contracts_submitted_by
+    FOREIGN KEY (submitted_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_contracts_submitted_role
+    FOREIGN KEY (submitted_by_role_id) REFERENCES roles(role_id),
+  CONSTRAINT fk_contracts_validated_by
+    FOREIGN KEY (validated_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_contracts_validated_role
+    FOREIGN KEY (validated_by_role_id) REFERENCES roles(role_id),
+  CONSTRAINT fk_contracts_approved_by
+    FOREIGN KEY (approved_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_contracts_approved_role
+    FOREIGN KEY (approved_by_role_id) REFERENCES roles(role_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO roles (role_name, hierarchy_level, is_immutable, is_active)
 VALUES
   ('Driver', 1, 0, 1),
@@ -328,6 +361,10 @@ VALUES
   ('submit_route_completion', 'Submit route completion', 1),
   ('validate_route_completion', 'Validate route completion', 1),
   ('approve_route_completion', 'Approve route completion', 1),
+  ('view_contracts', 'View contracts', 1),
+  ('submit_contract', 'Submit contracts', 1),
+  ('validate_contract', 'Validate contracts', 1),
+  ('approve_contract', 'Approve contracts', 1),
   ('submit_role_assignment_change', 'Submit role assignment requests', 1),
   ('validate_role_assignment_change', 'Validate role assignment requests', 1),
   ('approve_role_assignment_change', 'Approve role assignment requests', 1),

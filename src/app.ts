@@ -3,6 +3,7 @@ import { attachAuthContext } from "./middleware/authContext";
 import { errorHandler } from "./middleware/errorHandler";
 import { auditRoutes } from "./routes/auditRoutes";
 import { changeRequestsRoutes } from "./routes/changeRequestsRoutes";
+import { contractsRoutes } from "./routes/contractsRoutes";
 import { disputesRoutes } from "./routes/disputesRoutes";
 import { employeesRoutes } from "./routes/employeesRoutes";
 import { healthRoutes } from "./routes/healthRoutes";
@@ -33,6 +34,7 @@ app.use(stationsRoutes);
 app.use(inspectionsRoutes);
 app.use(routesRoutes);
 app.use(routeCompletionsRoutes);
+app.use(contractsRoutes);
 app.use(disputesRoutes);
 app.use(auditRoutes);
 
