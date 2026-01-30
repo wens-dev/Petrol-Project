@@ -8,9 +8,11 @@ import { employeesRoutes } from "./routes/employeesRoutes";
 import { healthRoutes } from "./routes/healthRoutes";
 import { inspectionsRoutes } from "./routes/inspectionsRoutes";
 import { permissionsRoutes } from "./routes/permissionsRoutes";
+import { routeCompletionsRoutes } from "./routes/routeCompletionsRoutes";
 import { roleAssignmentsRoutes } from "./routes/roleAssignmentsRoutes";
 import { rolePermissionsRoutes } from "./routes/rolePermissionsRoutes";
 import { rolesRoutes } from "./routes/rolesRoutes";
+import { routesRoutes } from "./routes/routesRoutes";
 import { stationsRoutes } from "./routes/stationsRoutes";
 
 export const app = express();
@@ -29,6 +31,8 @@ app.use(rolePermissionsRoutes);
 app.use(changeRequestsRoutes);
 app.use(stationsRoutes);
 app.use(inspectionsRoutes);
+app.use(routesRoutes);
+app.use(routeCompletionsRoutes);
 app.use(disputesRoutes);
 app.use(auditRoutes);
 

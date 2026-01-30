@@ -207,6 +207,88 @@ CREATE TABLE IF NOT EXISTS inspections (
     FOREIGN KEY (approved_by_role_id) REFERENCES roles(role_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS routes (
+  route_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  created_by_employee_id BIGINT UNSIGNED NOT NULL,
+  created_by_role_id BIGINT UNSIGNED NOT NULL,
+  assigned_driver_employee_id BIGINT UNSIGNED NOT NULL,
+  planned_fuel_amount INT NOT NULL,
+  payment_amount INT NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  notes TEXT NULL,
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  validated_by_employee_id BIGINT UNSIGNED NULL,
+  validated_by_role_id BIGINT UNSIGNED NULL,
+  validated_at TIMESTAMP NULL,
+  approved_by_employee_id BIGINT UNSIGNED NULL,
+  approved_by_role_id BIGINT UNSIGNED NULL,
+  approved_at TIMESTAMP NULL,
+  PRIMARY KEY (route_id),
+  KEY idx_routes_status (status),
+  KEY idx_routes_driver (assigned_driver_employee_id),
+  CONSTRAINT fk_routes_created_by
+    FOREIGN KEY (created_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_routes_created_role
+    FOREIGN KEY (created_by_role_id) REFERENCES roles(role_id),
+  CONSTRAINT fk_routes_driver
+    FOREIGN KEY (assigned_driver_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_routes_validated_by
+    FOREIGN KEY (validated_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_routes_validated_role
+    FOREIGN KEY (validated_by_role_id) REFERENCES roles(role_id),
+  CONSTRAINT fk_routes_approved_by
+    FOREIGN KEY (approved_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_routes_approved_role
+    FOREIGN KEY (approved_by_role_id) REFERENCES roles(role_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS route_stations (
+  route_station_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  route_id BIGINT UNSIGNED NOT NULL,
+  station_id BIGINT UNSIGNED NOT NULL,
+  stop_order INT NOT NULL,
+  PRIMARY KEY (route_station_id),
+  KEY idx_route_stations_route (route_id),
+  KEY idx_route_stations_station (station_id),
+  CONSTRAINT fk_route_stations_route
+    FOREIGN KEY (route_id) REFERENCES routes(route_id),
+  CONSTRAINT fk_route_stations_station
+    FOREIGN KEY (station_id) REFERENCES stations(station_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS route_completions (
+  route_completion_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  route_id BIGINT UNSIGNED NOT NULL,
+  driver_employee_id BIGINT UNSIGNED NOT NULL,
+  driver_role_id BIGINT UNSIGNED NOT NULL,
+  completion_notes TEXT NULL,
+  status VARCHAR(20) NOT NULL,
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  validated_by_employee_id BIGINT UNSIGNED NULL,
+  validated_by_role_id BIGINT UNSIGNED NULL,
+  validated_at TIMESTAMP NULL,
+  approved_by_employee_id BIGINT UNSIGNED NULL,
+  approved_by_role_id BIGINT UNSIGNED NULL,
+  approved_at TIMESTAMP NULL,
+  PRIMARY KEY (route_completion_id),
+  KEY idx_route_completions_route (route_id),
+  KEY idx_route_completions_status (status),
+  CONSTRAINT fk_route_completions_route
+    FOREIGN KEY (route_id) REFERENCES routes(route_id),
+  CONSTRAINT fk_route_completions_driver
+    FOREIGN KEY (driver_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_route_completions_driver_role
+    FOREIGN KEY (driver_role_id) REFERENCES roles(role_id),
+  CONSTRAINT fk_route_completions_validated_by
+    FOREIGN KEY (validated_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_route_completions_validated_role
+    FOREIGN KEY (validated_by_role_id) REFERENCES roles(role_id),
+  CONSTRAINT fk_route_completions_approved_by
+    FOREIGN KEY (approved_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_route_completions_approved_role
+    FOREIGN KEY (approved_by_role_id) REFERENCES roles(role_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO roles (role_name, hierarchy_level, is_immutable, is_active)
 VALUES
   ('Driver', 1, 0, 1),
@@ -238,6 +320,14 @@ VALUES
   ('submit_inspection', 'Submit inspections', 1),
   ('validate_inspection', 'Validate inspections', 1),
   ('approve_inspection', 'Approve inspections', 1),
+  ('view_routes', 'View routes', 1),
+  ('submit_route_plan', 'Submit route plans', 1),
+  ('validate_route_plan', 'Validate route plans', 1),
+  ('approve_route_plan', 'Approve route plans', 1),
+  ('view_route_completions', 'View route completions', 1),
+  ('submit_route_completion', 'Submit route completion', 1),
+  ('validate_route_completion', 'Validate route completion', 1),
+  ('approve_route_completion', 'Approve route completion', 1),
   ('submit_role_assignment_change', 'Submit role assignment requests', 1),
   ('validate_role_assignment_change', 'Validate role assignment requests', 1),
   ('approve_role_assignment_change', 'Approve role assignment requests', 1),
