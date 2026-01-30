@@ -322,6 +322,81 @@ CREATE TABLE IF NOT EXISTS contracts (
     FOREIGN KEY (approved_by_role_id) REFERENCES roles(role_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS payroll_batches (
+  payroll_batch_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  period_start DATE NOT NULL,
+  period_end DATE NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  submitted_by_employee_id BIGINT UNSIGNED NOT NULL,
+  submitted_by_role_id BIGINT UNSIGNED NOT NULL,
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  validated_by_employee_id BIGINT UNSIGNED NULL,
+  validated_by_role_id BIGINT UNSIGNED NULL,
+  validated_at TIMESTAMP NULL,
+  approved_by_employee_id BIGINT UNSIGNED NULL,
+  approved_by_role_id BIGINT UNSIGNED NULL,
+  approved_at TIMESTAMP NULL,
+  PRIMARY KEY (payroll_batch_id),
+  KEY idx_payroll_batches_status (status),
+  CONSTRAINT fk_payroll_batches_submitted_by
+    FOREIGN KEY (submitted_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_payroll_batches_submitted_role
+    FOREIGN KEY (submitted_by_role_id) REFERENCES roles(role_id),
+  CONSTRAINT fk_payroll_batches_validated_by
+    FOREIGN KEY (validated_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_payroll_batches_validated_role
+    FOREIGN KEY (validated_by_role_id) REFERENCES roles(role_id),
+  CONSTRAINT fk_payroll_batches_approved_by
+    FOREIGN KEY (approved_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_payroll_batches_approved_role
+    FOREIGN KEY (approved_by_role_id) REFERENCES roles(role_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS payroll_items (
+  payroll_item_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  payroll_batch_id BIGINT UNSIGNED NOT NULL,
+  source_type VARCHAR(40) NOT NULL,
+  source_id BIGINT UNSIGNED NOT NULL,
+  employee_id BIGINT UNSIGNED NOT NULL,
+  amount INT NULL,
+  status VARCHAR(20) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  voided_by_employee_id BIGINT UNSIGNED NULL,
+  voided_by_role_id BIGINT UNSIGNED NULL,
+  voided_at TIMESTAMP NULL,
+  void_reason TEXT NULL,
+  PRIMARY KEY (payroll_item_id),
+  UNIQUE KEY uq_payroll_items_source (source_type, source_id),
+  KEY idx_payroll_items_batch (payroll_batch_id),
+  KEY idx_payroll_items_employee (employee_id),
+  CONSTRAINT fk_payroll_items_batch
+    FOREIGN KEY (payroll_batch_id) REFERENCES payroll_batches(payroll_batch_id),
+  CONSTRAINT fk_payroll_items_employee
+    FOREIGN KEY (employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_payroll_items_voided_by
+    FOREIGN KEY (voided_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_payroll_items_voided_role
+    FOREIGN KEY (voided_by_role_id) REFERENCES roles(role_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS payments (
+  payment_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  payroll_item_id BIGINT UNSIGNED NOT NULL,
+  amount INT NOT NULL,
+  paid_by_employee_id BIGINT UNSIGNED NOT NULL,
+  paid_by_role_id BIGINT UNSIGNED NOT NULL,
+  paid_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  notes TEXT NULL,
+  PRIMARY KEY (payment_id),
+  UNIQUE KEY uq_payments_item (payroll_item_id),
+  CONSTRAINT fk_payments_item
+    FOREIGN KEY (payroll_item_id) REFERENCES payroll_items(payroll_item_id),
+  CONSTRAINT fk_payments_paid_by
+    FOREIGN KEY (paid_by_employee_id) REFERENCES employees(employee_id),
+  CONSTRAINT fk_payments_paid_role
+    FOREIGN KEY (paid_by_role_id) REFERENCES roles(role_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO roles (role_name, hierarchy_level, is_immutable, is_active)
 VALUES
   ('Driver', 1, 0, 1),
@@ -365,6 +440,12 @@ VALUES
   ('submit_contract', 'Submit contracts', 1),
   ('validate_contract', 'Validate contracts', 1),
   ('approve_contract', 'Approve contracts', 1),
+  ('view_payroll', 'View payroll data', 1),
+  ('submit_payroll_batch', 'Submit payroll batches', 1),
+  ('validate_payroll_batch', 'Validate payroll batches', 1),
+  ('approve_payroll_batch', 'Approve payroll batches', 1),
+  ('record_payment', 'Record payments', 1),
+  ('void_payroll_item', 'Void payroll items', 1),
   ('submit_role_assignment_change', 'Submit role assignment requests', 1),
   ('validate_role_assignment_change', 'Validate role assignment requests', 1),
   ('approve_role_assignment_change', 'Approve role assignment requests', 1),

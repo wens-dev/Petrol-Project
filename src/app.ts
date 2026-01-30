@@ -15,6 +15,7 @@ import { rolePermissionsRoutes } from "./routes/rolePermissionsRoutes";
 import { rolesRoutes } from "./routes/rolesRoutes";
 import { routesRoutes } from "./routes/routesRoutes";
 import { stationsRoutes } from "./routes/stationsRoutes";
+import { payrollRoutes } from "./routes/payrollRoutes";
 
 export const app = express();
 
@@ -35,6 +36,7 @@ app.use(inspectionsRoutes);
 app.use(routesRoutes);
 app.use(routeCompletionsRoutes);
 app.use(contractsRoutes);
+app.use(payrollRoutes);
 app.use(disputesRoutes);
 app.use(auditRoutes);
 

@@ -1,4 +1,4 @@
-import mysql, { ResultSetHeader } from "mysql2/promise";
+import mysql, { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { env } from "../config/env";
 
 export const pool = mysql.createPool({
@@ -22,4 +22,21 @@ export const execute = async (
 ): Promise<ResultSetHeader> => {
   const [result] = await pool.execute(sql, params);
   return result as ResultSetHeader;
+};
+
+export const withTransaction = async <T>(
+  handler: (connection: PoolConnection) => Promise<T>
+): Promise<T> => {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const result = await handler(connection);
+    await connection.commit();
+    return result;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 };
